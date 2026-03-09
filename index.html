@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>剪纸文化课：福气拼拼乐</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', sans-serif; background-color: #fff5f5; display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+        h1 { color: #d32f2f; margin-bottom: 10px; }
+        .instructions { color: #666; margin-bottom: 20px; }
+        
+        #puzzle-board {
+            display: grid;
+            grid-template-columns: repeat(3, 150px);
+            grid-template-rows: repeat(3, 150px);
+            gap: 4px;
+            border: 10px solid #d32f2f;
+            background-color: #d32f2f;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .tile {
+            width: 150px;
+            height: 150px;
+            background-image: url('fu_cut.png'); /* 指向您重命名后的图片 */
+            background-size: 450px 450px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .selected { outline: 6px solid #ffeb3b; z-index: 10; transform: scale(1.05); }
+        #message { font-size: 1.5em; font-weight: bold; color: #4caf50; height: 40px; margin-top: 15px; }
+        
+        .btn {
+            margin-top: 20px; padding: 10px 25px; font-size: 1.1em;
+            background-color: #d32f2f; color: white; border: none;
+            border-radius: 30px; cursor: pointer; transition: 0.3s;
+        }
+        .btn:hover { background-color: #b71c1c; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <h1>🧧 “福”到我家：拼图大挑战 🧧</h1>
+    <p class="instructions">点击两个方块来交换它们的位置，还原这张精美的剪纸！</p>
+    
+    <div id="puzzle-board"></div>
+    <div id="message"></div>
+    <button class="btn" onclick="shuffleBoard()">打乱顺序 / 重新开始</button>
+
+    <script>
+        const board = document.getElementById('puzzle-board');
+        let tiles = [];
+        let selectedTile = null;
+
+        // 初始化拼图板
+        function initBoard() {
+            board.innerHTML = '';
+            tiles = [];
+            for (let i = 0; i < 9; i++) {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                
+                // 计算每个切片的背景偏移
+                const row = Math.floor(i / 3);
+                const col = i % 3;
+                const pos = `-${col * 150}px -${row * 150}px`;
+                
+                tile.style.backgroundPosition = pos;
+                tile.dataset.correctPos = pos;
+                tile.addEventListener('click', () => onTileClick(tile));
+                
+                tiles.push(tile);
+                board.appendChild(tile);
+            }
+            shuffleBoard();
+        }
+
+        // 点击逻辑
+        function onTileClick(tile) {
+            if (document.getElementById('message').innerText !== '') return;
+
+            if (!selectedTile) {
+                selectedTile = tile;
+                tile.classList.add('selected');
+            } else {
+                if (selectedTile !== tile) {
+                    const tempPos = selectedTile.style.backgroundPosition;
+                    selectedTile.style.backgroundPosition = tile.style.backgroundPosition;
+                    tile.style.backgroundPosition = tempPos;
+                    checkWin();
+                }
+                selectedTile.classList.remove('selected');
+                selectedTile = null;
+            }
+        }
+
+        // 打乱逻辑
+        function shuffleBoard() {
+            document.getElementById('message').innerText = '';
+            for (let i = 0; i < 40; i++) {
+                const a = Math.floor(Math.random() * 9);
+                const b = Math.floor(Math.random() * 9);
+                const temp = tiles[a].style.backgroundPosition;
+                tiles[a].style.backgroundPosition = tiles[b].style.backgroundPosition;
+                tiles[b].style.backgroundPosition = temp;
+            }
+        }
+
+        // 检查胜利
+        function checkWin() {
+            const isWin = tiles.every(t => t.style.backgroundPosition === t.dataset.correctPos);
+            if (isWin) {
+                document.getElementById('message').innerText = '🎉 恭喜！福到了！(복이 왔어요!)';
+            }
+        }
+
+        initBoard();
+    </script>
+</body>
+</html>
